@@ -13,6 +13,7 @@ EXIT_INPUT_ERROR = 2
 
 _TRUE = {"true", "yes", "1"}
 _FALSE = {"false", "no", "0"}
+_NULL = {"", "null", "none"}
 
 
 class ConversionError(Exception):
@@ -33,6 +34,26 @@ def normalise_header(fieldnames):
             name = f"{name}_{count}"
         cleaned.append(name)
     return cleaned
+
+
+def coerce_value(value):
+    """Best-effort conversion of a CSV cell to a JSON scalar."""
+    text = value.strip()
+    lowered = text.lower()
+    if lowered in _TRUE:
+        return True
+    if lowered in _FALSE:
+        return False
+    if lowered in _NULL:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        pass
+    try:
+        return float(text)
+    except ValueError:
+        return value
 
 
 def read_csv(path, delimiter=","):
